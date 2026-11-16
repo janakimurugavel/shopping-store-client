@@ -32,3 +32,16 @@ apiClient.interceptors.request.use(
         return config;
     }
 );
+
+apiClient.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response?.status === 401) {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            window.location.assign("/login");
+        }
+
+        return Promise.reject(error);
+    }
+);

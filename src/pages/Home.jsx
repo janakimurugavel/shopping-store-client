@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import ProductCard from "../components/ProductCard";
 import { getAllProducts } from "../services/productService";
+import { addToCart } from "../services/cartService";
 
 function Home() {
     const storeName = "JanuShop";
@@ -10,19 +11,26 @@ function Home() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    function handleAddToCart(productId) {
+    async function handleAddToCart(productId) {
         const selectedProduct = products.find((product) => product._id === productId);
         if (!selectedProduct || selectedProduct.stock <= 0) {
             console.log("Product is out of stock or not found.");
             return;
         }
-        setCartCount((cartCount) => cartCount + 1);
-        console.log(`${selectedProduct.name} added to cart. Total items in cart: ${cartCount + 1}`);
-        setProducts((prevProducts) =>
-            prevProducts.map((product) =>
-                product._id === productId ? { ...product, stock: product.stock - 1 } : product
-            )
-        );
+        try {
+            await addToCart(productId, 1);
+            setCartCount((cartCount) => cartCount + 1);
+            setProducts((prevProducts) =>
+                prevProducts.map((product) =>
+                    product._id === productId ? { ...product, stock: product.stock - 1 } : product
+                )
+            ); console.log(`${selectedProduct.name} added to cart. Total items in cart: ${cartCount + 1}`);
+        }
+
+        catch (error) {
+            console.error("Error adding product to cart:", error);
+        }
+
     }
 
     async function getProducts() {
