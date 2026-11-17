@@ -1,11 +1,26 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { loginUser } from "../services/authService";
+import { loginUser, loginWithGoogle } from "../services/authService";
+
+
 
 function Login() {
     const navigate = useNavigate();
     const location = useLocation();
-    const returnTo = location.state?.from?.pathname || "/";
+    const returnTo = location.state?.from?.pathname || "/profile";
+    const googleButtonRef = useRef(null);
+
+
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+        console.log("token:", token);
+
+        if (token) {
+            const destination = location.state?.from?.pathname || "/profile";
+            console.log("destination:", destination);
+            navigate(destination, { replace: true });
+        }
+    }, [location.state, navigate]);
 
     const [formData, setFormData] = useState({
         email: "",
@@ -15,6 +30,67 @@ function Login() {
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const googleInitializedRef = useRef(false);
+    useEffect(() => {
+        function initializeGoogleButton() {
+            if (!window.google?.accounts?.id || !googleButtonRef.current) {
+                return false;
+            }
+
+            if (googleInitializedRef.current) {
+                return true;
+            }
+
+            googleInitializedRef.current = true;
+
+            window.google.accounts.id.initialize({
+                client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+                callback: async (googleResponse) => {
+                    try {
+                        setError("");
+                        setLoading(true);
+
+                        const loginData = await loginWithGoogle(
+                            googleResponse.credential
+                        );
+
+                        localStorage.setItem("token", loginData.token);
+                        localStorage.setItem(
+                            "user",
+                            JSON.stringify(loginData.user)
+                        );
+
+                        navigate(returnTo, { replace: true });
+                    } catch (error) {
+                        setError(
+                            error.response?.data?.message || error.message
+                        );
+                    } finally {
+                        setLoading(false);
+                    }
+                },
+            });
+
+            window.google.accounts.id.renderButton(
+                googleButtonRef.current,
+                { theme: "outline", size: "large" }
+            );
+
+            return true;
+        }
+
+        if (initializeGoogleButton()) {
+            return;
+        }
+
+        const timer = window.setInterval(() => {
+            if (initializeGoogleButton()) {
+                window.clearInterval(timer);
+            }
+        }, 100);
+
+        return () => window.clearInterval(timer);
+    }, [navigate, returnTo]);
 
     function handleChange(event) {
         const { name, value } = event.target;
@@ -82,12 +158,16 @@ function Login() {
                 <button type="submit" disabled={loading}>
                     {loading ? "Logging in..." : "Login"}
                 </button>
-            </form>
 
+            </form>
+            <div ref={googleButtonRef}></div>
             {message && <p>{message}</p>}
             {error && <p className="error-message">{error}</p>}
         </section>
     );
+
 }
+
+//  console.log(destination);
 
 export default Login;

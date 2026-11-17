@@ -24,7 +24,8 @@ function Home() {
                 prevProducts.map((product) =>
                     product._id === productId ? { ...product, stock: product.stock - 1 } : product
                 )
-            ); console.log(`${selectedProduct.name} added to cart. Total items in cart: ${cartCount + 1}`);
+            );
+            console.log(`${selectedProduct.name} added to cart. Total items in cart: ${cartCount + 1}`);
         }
 
         catch (error) {

@@ -16,3 +16,10 @@ export async function loginUser(credentials) {
     console.log("Login response:", response); // Log the response for debugging
     return response.data;
 }
+export async function loginWithGoogle(credential) {
+    const response = await apiClient.post("/auth/google", {
+        credential,
+    });
+
+    return response.data;
+}
