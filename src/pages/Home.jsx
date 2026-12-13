@@ -2,11 +2,15 @@ import { useEffect, useState } from "react";
 import ProductCard from "../components/ProductCard";
 import { getAllProducts } from "../services/productService";
 import { addToCart } from "../services/cartService";
+import { useRef } from "react";
+import { useContext } from "react";
+import UserContext from "../context/UserContext.jsx";
 
 function Home() {
-    const storeName = "JanuShop";
+    const storeName = "bazzar";
     const productCount = 3;
     const [products, setProducts] = useState([]);
+    const { user } = useContext(UserContext);
     const [cartCount, setCartCount] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -56,10 +60,9 @@ function Home() {
 
     return (
         <section className="hero">
-            <p className="hero-label">WELCOME to {storeName}!</p>
-
+            <p className="hero-label">Right place for {storeName}!</p>
             <h1>Featured Products</h1>
-
+            {user && <p>Welcome back, {user.name}!</p>}
             <p>
                 we have {productCount} products available for you to explore.
             </p>

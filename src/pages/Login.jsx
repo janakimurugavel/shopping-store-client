@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useContext } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { loginUser, loginWithGoogle } from "../services/authService";
+import UserContext from "../context/UserContext.jsx";
 
 
 
@@ -9,6 +10,8 @@ function Login() {
     const location = useLocation();
     const returnTo = location.state?.from?.pathname || "/profile";
     const googleButtonRef = useRef(null);
+    const emailRef = useRef(null);
+    const { setUser } = useContext(UserContext);
 
 
     useEffect(() => {
@@ -55,10 +58,8 @@ function Login() {
                         );
 
                         localStorage.setItem("token", loginData.token);
-                        localStorage.setItem(
-                            "user",
-                            JSON.stringify(loginData.user)
-                        );
+                        localStorage.setItem("user", JSON.stringify(loginData.user));
+                        setUser(loginData.user);
 
                         navigate(returnTo, { replace: true });
                     } catch (error) {
@@ -115,6 +116,7 @@ function Login() {
 
             localStorage.setItem("token", loginData.token);
             localStorage.setItem("user", JSON.stringify(loginData.user));
+            setUser(loginData.user);
 
             setMessage("Login successful.");
             navigate(returnTo, { replace: true });
@@ -127,7 +129,9 @@ function Login() {
             setLoading(false);
         }
     }
-
+    useEffect(() => {
+        emailRef.current.focus();
+    }, []);
     return (
         <section>
             <h1>Login</h1>
@@ -135,7 +139,7 @@ function Login() {
             <form onSubmit={handleSubmit}>
                 <label>
                     Email
-                    <input
+                    <input ref={emailRef}
                         type="email"
                         name="email"
                         value={formData.email}

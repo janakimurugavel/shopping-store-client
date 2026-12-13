@@ -6,6 +6,7 @@ import Register from "./pages/Register";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Cart from "./pages/Cart";
 import Profile from "./pages/Profile";
+
 function App() {
   return (
     <Routes>
