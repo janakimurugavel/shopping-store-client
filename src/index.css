@@ -160,3 +160,35 @@ button {
   cursor: not-allowed;
   background: #9ca3af;
 }
+
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: min(420px, calc(100vw - 40px));
+  padding: 14px 16px;
+  border-radius: 8px;
+  color: white;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.toast-success {
+  background: #15803d;
+}
+
+.toast-error {
+  background: #b91c1c;
+}
+
+.toast-close {
+  border: 0;
+  padding: 0 2px;
+  color: inherit;
+  background: transparent;
+  font-size: 1.4rem;
+  line-height: 1;
+}

@@ -41,7 +41,7 @@ apiClient.interceptors.response.use(
 
         if (error.response?.status === 401 && !isLoginRequest) {
             localStorage.removeItem("token");
-            localStoragec.removeItem("user");
+            localStorage.removeItem("user");
             window.location.assign("/login");
         }
 
